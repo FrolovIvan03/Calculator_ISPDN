@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор уровня защищённости ИСПДн</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Калькулятор уровня защищённости ИСПДн</h1>
+  <p>Учебный инструмент на основе ФЗ-152, Приказа ФСТЭК № 21 и Приказа ФСБ № 378.</p>
+
+  <form id="ispdn-form">
+    <label>Категория персональных данных:
+      <select name="category" required>
+        <option value="">Выберите категорию</option>
+        <option value="special">Специальные категории (здоровье, биометрия и т.п.)</option>
+        <option value="public">Общедоступные ПДн</option>
+        <option value="common">Иные категории</option>
+      </select>
+    </label>
+
+    <label>Тип актуальных угроз:
+      <select name="threat-type" required>
+        <option value="">Выберите тип угроз</option>
+        <option value="1">Угрозы 1-го типа (НСД, вредоносное ПО)</option>
+        <option value="2">Угрозы 2-го типа (утечка по каналам связи)</option>
+        <option value="3">Угрозы 3-го типа (физический доступ, кража носителей)</option>
+      </select>
+    </label>
+
+    <label>Количество субъектов ПДн:
+      <input type="number" name="subjects" min="1" required placeholder="Например, 500">
+    </label>
+
+    <label>Обрабатываются данные:
+      <select name="employees" required>
+        <option value="">Выберите</option>
+        <option value="yes">Только работников (сотрудников)</option>
+        <option value="no">Не только работников (клиенты и т.п.)</option>
+      </select>
+    </label>
+
+    <button type="submit">Рассчитать уровень защищённости</button>
+  </form>
+
+  <p class="disclaimer">Результат носит справочный характер и не заменяет официальную оценку соответствия.</p>
+
+  <div id="result" style="display: none;">
+    <h3>Результат расчёта</h3>
+    <p><strong>Уровень защищённости:</strong> <span id="level"></span></p>
+    <p><strong>Требования к системе:</strong></p>
+    <ul id="requirements"></ul>
+    <p><strong>Организационные и технические меры:</strong></p>
+    <ul id="measures"></ul>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
