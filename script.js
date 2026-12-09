@@ -4,7 +4,7 @@ let RULES = null;
 
 fetch('./rules.json')
   .then((r) => {
-    if (!r.ok) throw new Error('Не удалось загрузить rules.json');
+    if (!r.ok) throw new Error('rules.json недоступен');
     return r.json();
   })
   .then((data) => {
@@ -16,7 +16,6 @@ fetch('./rules.json')
     alert('Ошибка: нормативные данные не загружены. Проверь, что rules.json лежит рядом с index.html');
   });
 
-// Подпись НПА и дата актуальности — в подвал страницы
 const showMeta = () => {
   const footer = document.getElementById('rules-meta');
   if (!footer) return;
@@ -24,8 +23,7 @@ const showMeta = () => {
     'Расчёт выполняется в соответствии с: ' + RULES.meta.classificationSource +
     ' (классификация); ' + RULES.meta.requirementsSource +
     ' (требования); ' + RULES.meta.measuresSource +
-    ' (меры защиты). Данные обновлены: ' + RULES.meta.updatedAt +
-    (RULES.meta.note ? '. ' + RULES.meta.note : '');
+    ' (меры защиты). Данные обновлены: ' + RULES.meta.updatedAt;
 };
 
 // ===== Расчёт уровня по правилам из rules.json =====
@@ -34,11 +32,10 @@ const getLevel = (category, threatType, subjects, employees) => {
   const ctx = {
     category,
     threatType,
-    isStaff: employees === 'yes', // только сотрудники оператора
-    over: subjects > 100000       // «более 100 000» субъектов-не-сотрудников
+    isStaff: employees === 'yes',
+    over: subjects > 100000
   };
 
-  // Правила отсортированы от уровня 1 к уровню 4 — порядок важен
   for (const rule of RULES.classificationRules) {
     if (match(rule.conditions, ctx)) return rule;
   }
@@ -46,12 +43,10 @@ const getLevel = (category, threatType, subjects, employees) => {
   // П. 12 ПП № 1119: во всех остальных случаях — 4-й уровень
   return {
     level: 4,
-    basis: 'ПП № 1119, п. 12: угрозы 3-го типа + общедоступные либо иные ПДн (сотрудники или менее 100 000 не-сотрудников)'
+    basis: 'ПП № 1119, п. 12: во всех остальных случаях — 4-й уровень защищённости'
   };
 };
 
-// Проверка одного правила: условие вида "поле": "значение"
-// или "полеNot": "исключение"
 const match = (conditions, ctx) => {
   for (const [key, value] of Object.entries(conditions)) {
     if (key.endsWith('Not')) {
@@ -85,12 +80,28 @@ document.getElementById('ispdn-form').addEventListener('submit', (e) => {
 
   const rule = getLevel(category, threatType, subjects, employees);
 
+  // Цветной бейдж уровня
+  const badge = document.getElementById('level-badge');
+  badge.className = 'level-badge lv' + rule.level;
   document.getElementById('level').textContent = rule.level;
+
   document.getElementById('basis').textContent = 'Основание: ' + rule.basis;
+
   fillList('requirements', RULES.requirements[String(rule.level)]);
   fillList('measures', RULES.measures[String(rule.level)]);
 
-  document.getElementById('result').style.display = 'block';
+  // Предупреждение об актуализации мер, если оно задано
+  const note = document.getElementById('meta-note');
+  if (RULES.meta.note) {
+    note.textContent = 'Обратите внимание: ' + RULES.meta.note;
+    note.hidden = false;
+  } else {
+    note.hidden = true;
+  }
+
+  const result = document.getElementById('result');
+  result.hidden = false;
+  result.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 // ===== Единая функция для списков =====
