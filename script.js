@@ -1,229 +1,106 @@
-<<<<<<< HEAD
-const rules = {
-  special: 2,
-  common: 1,
-  public: 0,
-  threat1: 2,
-  threat2: 1,
-  threat3: 0,
-  manySubjects: 2,
-  someSubjects: 1,
-  notEmployees: 1
+// ===== Данные: подтягиваются из rules.json =====
+
+let RULES = null;
+
+fetch('./rules.json')
+  .then((r) => {
+    if (!r.ok) throw new Error('Не удалось загрузить rules.json');
+    return r.json();
+  })
+  .then((data) => {
+    RULES = data;
+    showMeta();
+  })
+  .catch((err) => {
+    console.error(err);
+    alert('Ошибка: нормативные данные не загружены. Проверь, что rules.json лежит рядом с index.html');
+  });
+
+// Подпись НПА и дата актуальности — в подвал страницы
+const showMeta = () => {
+  const footer = document.getElementById('rules-meta');
+  if (!footer) return;
+  footer.innerHTML =
+    'Расчёт выполняется в соответствии с: ' + RULES.meta.classificationSource +
+    ' (классификация); ' + RULES.meta.requirementsSource +
+    ' (требования); ' + RULES.meta.measuresSource +
+    ' (меры защиты). Данные обновлены: ' + RULES.meta.updatedAt +
+    (RULES.meta.note ? '. ' + RULES.meta.note : '');
 };
-"dfdfgdgf"
-const calculateLevel = (category, threatType, subjects, employees) => {
-  let score = rules[category] || 0;
-  score += rules['threat' + threatType] || 0;
 
-  if (subjects > 10000) score += rules.manySubjects;
-  else if (subjects > 1000) score += rules.someSubjects;
+// ===== Расчёт уровня по правилам из rules.json =====
 
-  if (employees === 'no') score += rules.notEmployees;
-
-  // Уровень защищённости: 1 — самый строгий, 4 — самый мягкий
-  return Math.min(4, Math.max(1, 5 - score));
-};
-
-const getRequirementsAndMeasures = (level) => {
-  const data = {
-    1: {
-      req: [
-        'СЗИ от НСД',
-        'Антивирусная защита',
-        'Регистрация событий безопасности',
-        'Контроль целостности',
-        'Управление доступом'
-      ],
-      measures: [
-        'Назначение ответственного за ПДн',
-        'Политика обработки ПДн и модель угроз',
-        'Инструктаж персонала',
-        'Физическая защита помещений и носителей',
-        'Регулярный аудит и контроль изменений'
-      ]
-    },
-    2: {
-      req: [
-        'СЗИ от НСД базового уровня',
-        'Антивирус',
-        'Журналирование событий',
-        'Базовые средства контроля доступа'
-      ],
-      measures: [
-        'Инструкция по работе с ПДн',
-        'Модель угроз и план защиты',
-        'Ограничение доступа к носителям',
-        'Резервное копирование'
-      ]
-    },
-    3: {
-      req: [
-        'Контроль доступа',
-        'Антивирус',
-        'Журналы событий (базовый уровень)'
-      ],
-      measures: [
-        'Перечень обрабатываемых ПДн',
-        'Определение круга лиц с доступом',
-        'Хранение носителей в запираемых шкафах'
-      ]
-    },
-    4: {
-      req: [
-        'Минимальный контроль доступа',
-        'Антивирус'
-      ],
-      measures: [
-        'Локальные инструкции по ПДн',
-        'Разграничение прав пользователей'
-      ]
-    }
+const getLevel = (category, threatType, subjects, employees) => {
+  const ctx = {
+    category,
+    threatType,
+    isStaff: employees === 'yes', // только сотрудники оператора
+    over: subjects > 100000       // «более 100 000» субъектов-не-сотрудников
   };
-  return data[level];
+
+  // Правила отсортированы от уровня 1 к уровню 4 — порядок важен
+  for (const rule of RULES.classificationRules) {
+    if (match(rule.conditions, ctx)) return rule;
+  }
+
+  // П. 12 ПП № 1119: во всех остальных случаях — 4-й уровень
+  return {
+    level: 4,
+    basis: 'ПП № 1119, п. 12: угрозы 3-го типа + общедоступные либо иные ПДн (сотрудники или менее 100 000 не-сотрудников)'
+  };
 };
+
+// Проверка одного правила: условие вида "поле": "значение"
+// или "полеNot": "исключение"
+const match = (conditions, ctx) => {
+  for (const [key, value] of Object.entries(conditions)) {
+    if (key.endsWith('Not')) {
+      if (ctx[key.slice(0, -3)] === value) return false;
+    } else if (ctx[key] !== value) {
+      return false;
+    }
+  }
+  return true;
+};
+
+// ===== Обработчик формы =====
 
 document.getElementById('ispdn-form').addEventListener('submit', (e) => {
   e.preventDefault();
+  if (!RULES) {
+    alert('Данные ещё загружаются, подожди секунду');
+    return;
+  }
+
   const form = e.target;
   const category = form.elements['category'].value;
   const threatType = form.elements['threat-type'].value;
   const subjects = parseInt(form.elements['subjects'].value, 10);
   const employees = form.elements['employees'].value;
 
-  const level = calculateLevel(category, threatType, subjects, employees);
-  const { req, measures } = getRequirementsAndMeasures(level);
+  if (isNaN(subjects) || subjects < 0) {
+    alert('Введите корректное количество субъектов');
+    return;
+  }
 
-  document.getElementById('level').textContent = level;
-  const reqList = document.getElementById('requirements');
-  reqList.innerHTML = '';
-  req.forEach(r => {
-    const li = document.createElement('li');
-    li.textContent = r;
-    reqList.appendChild(li);
-  });
+  const rule = getLevel(category, threatType, subjects, employees);
 
-  const measuresList = document.getElementById('measures');
-  measuresList.innerHTML = '';
-  measures.forEach(m => {
-    const li = document.createElement('li');
-    li.textContent = m;
-    measuresList.appendChild(li);
-  });
+  document.getElementById('level').textContent = rule.level;
+  document.getElementById('basis').textContent = 'Основание: ' + rule.basis;
+  fillList('requirements', RULES.requirements[String(rule.level)]);
+  fillList('measures', RULES.measures[String(rule.level)]);
 
   document.getElementById('result').style.display = 'block';
 });
-=======
-const rules = {
-  special: 2,
-  common: 1,
-  public: 0,
-  threat1: 2,
-  threat2: 1,
-  threat3: 0,
-  manySubjects: 2,
-  someSubjects: 1,
-  notEmployees: 1
-};
 
-const calculateLevel = (category, threatType, subjects, employees) => {
-  let score = rules[category] || 0;
-  score += rules['threat' + threatType] || 0;
+// ===== Единая функция для списков =====
 
-  if (subjects > 10000) score += rules.manySubjects;
-  else if (subjects > 1000) score += rules.someSubjects;
-
-  if (employees === 'no') score += rules.notEmployees;
-
-  // Уровень защищённости: 1 — самый строгий, 4 — самый мягкий
-  return Math.min(4, Math.max(1, 5 - score));
-};
-
-const getRequirementsAndMeasures = (level) => {
-  const data = {
-    1: {
-      req: [
-        'СЗИ от НСД',
-        'Антивирусная защита',
-        'Регистрация событий безопасности',
-        'Контроль целостности',
-        'Управление доступом'
-      ],
-      measures: [
-        'Назначение ответственного за ПДн',
-        'Политика обработки ПДн и модель угроз',
-        'Инструктаж персонала',
-        'Физическая защита помещений и носителей',
-        'Регулярный аудит и контроль изменений'
-      ]
-    },
-    2: {
-      req: [
-        'СЗИ от НСД базового уровня',
-        'Антивирус',
-        'Журналирование событий',
-        'Базовые средства контроля доступа'
-      ],
-      measures: [
-        'Инструкция по работе с ПДн',
-        'Модель угроз и план защиты',
-        'Ограничение доступа к носителям',
-        'Резервное копирование'
-      ]
-    },
-    3: {
-      req: [
-        'Контроль доступа',
-        'Антивирус',
-        'Журналы событий (базовый уровень)'
-      ],
-      measures: [
-        'Перечень обрабатываемых ПДн',
-        'Определение круга лиц с доступом',
-        'Хранение носителей в запираемых шкафах'
-      ]
-    },
-    4: {
-      req: [
-        'Минимальный контроль доступа',
-        'Антивирус'
-      ],
-      measures: [
-        'Локальные инструкции по ПДн',
-        'Разграничение прав пользователей'
-      ]
-    }
-  };
-  return data[level];
-};
-
-document.getElementById('ispdn-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const form = e.target;
-  const category = form.elements['category'].value;
-  const threatType = form.elements['threat-type'].value;
-  const subjects = parseInt(form.elements['subjects'].value, 10);
-  const employees = form.elements['employees'].value;
-
-  const level = calculateLevel(category, threatType, subjects, employees);
-  const { req, measures } = getRequirementsAndMeasures(level);
-
-  document.getElementById('level').textContent = level;
-  const reqList = document.getElementById('requirements');
-  reqList.innerHTML = '';
-  req.forEach(r => {
+const fillList = (listId, items) => {
+  const list = document.getElementById(listId);
+  list.innerHTML = '';
+  items.forEach((text) => {
     const li = document.createElement('li');
-    li.textContent = r;
-    reqList.appendChild(li);
+    li.textContent = text;
+    list.appendChild(li);
   });
-
-  const measuresList = document.getElementById('measures');
-  measuresList.innerHTML = '';
-  measures.forEach(m => {
-    const li = document.createElement('li');
-    li.textContent = m;
-    measuresList.appendChild(li);
-  });
-
-  document.getElementById('result').style.display = 'block';
-});
->>>>>>> c99c97839a2d91ff3156a92ed48f099bf853e9e7
+};

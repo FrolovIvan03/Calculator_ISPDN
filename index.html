@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,116 +7,62 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Калькулятор уровня защищённости ИСПДн</h1>
-  <p>Учебный инструмент на основе ФЗ-152, Приказа ФСТЭК № 21 и Приказа ФСБ № 378.</p>
+  <header>
+    <h1>Калькулятор уровня защищённости ИСПДн</h1>
+    <p>Классификация по ПП РФ № 1119, меры защиты по приказу ФСТЭК № 21</p>
+  </header>
 
-  <form id="ispdn-form">
-    <label>Категория персональных данных:
-      <select name="category" required>
-        <option value="">Выберите категорию</option>
-        <option value="special">Специальные категории (здоровье, биометрия и т.п.)</option>
-        <option value="public">Общедоступные ПДн</option>
-        <option value="common">Иные категории</option>
-      </select>
-    </label>
+  <main>
+    <form id="ispdn-form">
+      <label>
+        Тип актуальных угроз:
+        <select name="threat-type">
+          <option value="1">1-й тип — НДВ в системном ПО</option>
+          <option value="2">2-й тип — НДВ в прикладном ПО</option>
+          <option value="3">3-й тип — не связаны с НДВ</option>
+        </select>
+      </label>
 
-    <label>Тип актуальных угроз:
-      <select name="threat-type" required>
-        <option value="">Выберите тип угроз</option>
-        <option value="1">Угрозы 1-го типа (НСД, вредоносное ПО)</option>
-        <option value="2">Угрозы 2-го типа (утечка по каналам связи)</option>
-        <option value="3">Угрозы 3-го типа (физический доступ, кража носителей)</option>
-      </select>
-    </label>
+      <label>
+        Категория персональных данных:
+        <select name="category">
+          <option value="special">Специальные</option>
+          <option value="biometric">Биометрические</option>
+          <option value="common">Иные</option>
+          <option value="public">Общедоступные</option>
+        </select>
+      </label>
 
-    <label>Количество субъектов ПДн:
-      <input type="number" name="subjects" min="1" required placeholder="Например, 500">
-    </label>
+      <label>
+        Количество субъектов, не являющихся сотрудниками оператора:
+        <input type="number" name="subjects" min="0" placeholder="например, 150">
+      </label>
 
-    <label>Обрабатываются данные:
-      <select name="employees" required>
-        <option value="">Выберите</option>
-        <option value="yes">Только работников (сотрудников)</option>
-        <option value="no">Не только работников (клиенты и т.п.)</option>
-      </select>
-    </label>
+      <label>
+        Субъекты — сотрудники оператора?
+        <select name="employees">
+          <option value="yes">Да, только сотрудники</option>
+          <option value="no">Нет, есть не-сотрудники</option>
+        </select>
+      </label>
 
-    <button type="submit">Рассчитать уровень защищённости</button>
-  </form>
+      <button type="submit">Рассчитать</button>
+    </form>
 
-  <p class="disclaimer">Результат носит справочный характер и не заменяет официальную оценку соответствия.</p>
+    <section id="result" hidden>
+      <h2>Результат расчёта</h2>
+      <p>Уровень защищённости: <strong id="level" class="level-badge"></strong></p>
+      <p id="basis"></p>
 
-  <div id="result" style="display: none;">
-    <h3>Результат расчёта</h3>
-    <p><strong>Уровень защищённости:</strong> <span id="level"></span></p>
-    <p><strong>Требования к системе:</strong></p>
-    <ul id="requirements"></ul>
-    <p><strong>Организационные и технические меры:</strong></p>
-    <ul id="measures"></ul>
-  </div>
+      <h3>Требования к обеспечению уровня (ПП РФ № 1119)</h3>
+      <ul id="requirements"></ul>
 
+      <h3>Меры защиты (приказ ФСТЭК № 21)</h3>
+      <ul id="measures"></ul>
+    </section>
+  </main>
+
+  <footer id="rules-meta"></footer>
   <script src="script.js"></script>
 </body>
 </html>
-=======
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Калькулятор уровня защищённости ИСПДн</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <h1>Калькулятор уровня защищённости ИСПДн</h1>
-  <p>Учебный инструмент на основе ФЗ-152, Приказа ФСТЭК № 21 и Приказа ФСБ № 378.</p>
-
-  <form id="ispdn-form">
-    <label>Категория персональных данных:
-      <select name="category" required>
-        <option value="">Выберите категорию</option>
-        <option value="special">Специальные категории (здоровье, биометрия и т.п.)</option>
-        <option value="public">Общедоступные ПДн</option>
-        <option value="common">Иные категории</option>
-      </select>
-    </label>
-
-    <label>Тип актуальных угроз:
-      <select name="threat-type" required>
-        <option value="">Выберите тип угроз</option>
-        <option value="1">Угрозы 1-го типа (НСД, вредоносное ПО)</option>
-        <option value="2">Угрозы 2-го типа (утечка по каналам связи)</option>
-        <option value="3">Угрозы 3-го типа (физический доступ, кража носителей)</option>
-      </select>
-    </label>
-
-    <label>Количество субъектов ПДн:
-      <input type="number" name="subjects" min="1" required placeholder="Например, 500">
-    </label>
-
-    <label>Обрабатываются данные:
-      <select name="employees" required>
-        <option value="">Выберите</option>
-        <option value="yes">Только работников (сотрудников)</option>
-        <option value="no">Не только работников (клиенты и т.п.)</option>
-      </select>
-    </label>
-
-    <button type="submit">Рассчитать уровень защищённости</button>
-  </form>
-
-  <p class="disclaimer">Результат носит справочный характер и не заменяет официальную оценку соответствия.</p>
-
-  <div id="result" style="display: none;">
-    <h3>Результат расчёта</h3>
-    <p><strong>Уровень защищённости:</strong> <span id="level"></span></p>
-    <p><strong>Требования к системе:</strong></p>
-    <ul id="requirements"></ul>
-    <p><strong>Организационные и технические меры:</strong></p>
-    <ul id="measures"></ul>
-  </div>
-
-  <script src="script.js"></script>
-</body>
-</html>
->>>>>>> c99c97839a2d91ff3156a92ed48f099bf853e9e7
