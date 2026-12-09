@@ -96,7 +96,8 @@ button:hover { background: var(--accent-dark); }
   min-width: 130px;
   padding: 14px 18px;
   border-radius: 12px;
-  color: #ffffff;
+  color: #0473f2f7;
+  background: var(--accent);
 }
 
 .level-num { font-size: 42px; font-weight: 700; line-height: 1; }
