@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 body {
   font-family: Arial, sans-serif;
   padding: 20px;
@@ -48,6 +48,117 @@ button:hover {
   color: #6c757d;
   font-size: 0.9rem;
   margin-top: 10px;
+:root {
+  --accent: #1a5fb4;
+  --accent-light: #e8f0fe;
+  --text: #202124;
+  --muted: #5f6368;
+  --border: #dadce0;
+  --bg: #f8f9fa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+header {
+  background: var(--accent);
+  color: #fff;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+header h1 { margin: 0 0 8px; font-size: 26px; }
+header p  { margin: 0; opacity: 0.85; font-size: 14px; }
+
+main {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+form {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+select, input {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+}
+
+button {
+  justify-self: start;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.1); }
+
+#result {
+  margin-top: 24px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+#result h2 { margin-top: 0; }
+
+.level-badge {
+  display: inline-block;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 24px;
+  padding: 2px 14px;
+  border-radius: 8px;
+}
+
+#basis {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#result h3 {
+  font-size: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+footer {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 0 16px 32px;
+  color: var(--muted);
+  font-size: 12px;
+}
 }
 =======
 body {
