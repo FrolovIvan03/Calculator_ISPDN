@@ -10,7 +10,7 @@ const rules = {
   someSubjects: 1,
   notEmployees: 1
 };
-
+"dfdfgdgf"
 const calculateLevel = (category, threatType, subjects, employees) => {
   let score = rules[category] || 0;
   score += rules['threat' + threatType] || 0;
