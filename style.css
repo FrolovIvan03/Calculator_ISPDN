@@ -96,7 +96,7 @@ button:hover { background: var(--accent-dark); }
   min-width: 130px;
   padding: 14px 18px;
   border-radius: 12px;
-  color: #0473f2f7;
+  color: #fffffff7;
   background: var(--accent);
 }
 
