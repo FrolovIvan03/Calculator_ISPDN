@@ -1,73 +1,82 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <html>
-      <head>
-          <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-      </head>
-      <body>Verification: 561426b86fe8ecdc</body>
-  </html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Калькулятор уровня защищённости ИСПДн</title>
+  <meta name="description" content="Онлайн-калькулятор: определение уровня защищённости ИСПДн по ПП РФ № 1119 и подбор мер защиты по приказу ФСТЭК № 21">
   <link rel="stylesheet" href="style.css">
-  <title>Калькулятор уровня защищённости ИСПДн</title>
-<meta name="description" content="Онлайн-калькулятор: определение уровня защищённости ИСПДн">
-
 </head>
 <body>
-  <header>
+  <header class="hero">
     <h1>Калькулятор уровня защищённости ИСПДн</h1>
-    <p>Классификация по ПП РФ № 1119, меры защиты по приказу ФСТЭК № 21</p>
+    <p>Классификация по Постановлению Правительства РФ № 1119,<br>меры защиты — по приказу ФСТЭК России № 21</p>
   </header>
 
   <main>
-    <form id="ispdn-form">
-      <label>
-        Тип актуальных угроз:
-        <select name="threat-type">
-          <option value="1">1-й тип — НДВ в системном ПО</option>
-          <option value="2">2-й тип — НДВ в прикладном ПО</option>
-          <option value="3">3-й тип — не связаны с НДВ</option>
-        </select>
-      </label>
+    <section class="card">
+      <h2>Параметры информационной системы</h2>
 
-      <label>
-        Категория персональных данных:
-        <select name="category">
-          <option value="special">Специальные</option>
-          <option value="biometric">Биометрические</option>
-          <option value="common">Иные</option>
-          <option value="public">Общедоступные</option>
-        </select>
-      </label>
+      <form id="ispdn-form">
+        <div class="field">
+          <label for="threat-type">Тип актуальных угроз</label>
+          <select id="threat-type" name="threat-type">
+            <option value="1">1-й тип — НДВ в системном ПО</option>
+            <option value="2" selected>2-й тип — НДВ в прикладном ПО</option>
+            <option value="3">3-й тип — не связаны с НДВ</option>
+          </select>
+        </div>
 
-      <label>
-        Количество субъектов, не являющихся сотрудниками оператора:
-        <input type="number" name="subjects" min="0" placeholder="например, 150">
-      </label>
+        <div class="field">
+          <label for="category">Категория персональных данных</label>
+          <select id="category" name="category">
+            <option value="special">Специальные</option>
+            <option value="biometric">Биометрические</option>
+            <option value="common" selected>Иные</option>
+            <option value="public">Общедоступные</option>
+          </select>
+        </div>
 
-      <label>
-        Субъекты — сотрудники оператора?
-        <select name="employees">
-          <option value="yes">Да, только сотрудники</option>
-          <option value="no">Нет, есть не-сотрудники</option>
-        </select>
-      </label>
+        <div class="field">
+          <label for="subjects">Количество субъектов, не являющихся сотрудниками оператора</label>
+          <input type="number" id="subjects" name="subjects" min="0" value="100" placeholder="например, 150000">
+          <small>Если обрабатываются данные только сотрудников — оставьте 0</small>
+        </div>
 
-      <button type="submit">Рассчитать</button>
-    </form>
+        <div class="field">
+          <label for="employees">Обрабатываются данные сотрудников оператора?</label>
+          <select id="employees" name="employees">
+            <option value="yes">Да, только сотрудники</option>
+            <option value="no" selected>Нет, есть не-сотрудники</option>
+          </select>
+        </div>
 
-    <section id="result" hidden>
+        <button type="submit">Рассчитать уровень</button>
+      </form>
+    </section>
+
+    <section class="card" id="result" hidden>
       <h2>Результат расчёта</h2>
-      <p>Уровень защищённости: <strong id="level" class="level-badge"></strong></p>
-      <p id="basis"></p>
 
-      <h3>Требования к обеспечению уровня (ПП РФ № 1119)</h3>
-      <ul id="requirements"></ul>
+      <div class="result-row">
+        <div class="level-badge" id="level-badge">
+          <span class="level-num" id="level"></span>
+          <span class="level-label">уровень защищённости</span>
+        </div>
+        <p class="basis" id="basis"></p>
+      </div>
 
-      <h3>Меры защиты (приказ ФСТЭК № 21)</h3>
-      <ul id="measures"></ul>
+      <div class="section">
+        <h3>Требования к обеспечению уровня <span class="npa">ПП РФ № 1119</span></h3>
+        <ul id="requirements"></ul>
+      </div>
+
+      <div class="section">
+        <h3>Меры защиты <span class="npa">приказ ФСТЭК № 21</span></h3>
+        <ul id="measures"></ul>
+      </div>
+
+      <p class="warning" id="meta-note" hidden></p>
     </section>
   </main>
 
